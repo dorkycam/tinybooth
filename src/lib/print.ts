@@ -11,6 +11,7 @@
  * Counter persistence uses `AsyncStorage` so it survives app relaunches
  * without storing anything sensitive.
  */
+import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Print from 'expo-print';
 
@@ -40,13 +41,14 @@ export interface PrintResult {
  */
 export async function printStrip(uri: string): Promise<PrintResult> {
   const cycledPrinter = await maybeCyclePrinter();
-  const printPromise = Print.printAsync({ uri }).then(
+  const request = await buildPrintRequest(uri);
+  const printPromise = Print.printAsync(request).then(
     () => ({ success: true, canceled: false, cycledPrinter }),
     (error: unknown) => {
-      // expo-print throws a string-ish error containing "cancel" when the user
-      // dismisses the print sheet. Treat that as a successful no-op.
+      // Dismissing the sheet rejects: iOS with "Printing did not complete",
+      // Android with a message containing "cancel". Treat both as a no-op.
       const message = error instanceof Error ? error.message : String(error ?? '');
-      if (/cancel/i.test(message)) {
+      if (/cancel|did not complete/i.test(message)) {
         return { success: false, canceled: true, cycledPrinter };
       }
       throw error;
@@ -58,7 +60,9 @@ export async function printStrip(uri: string): Promise<PrintResult> {
       resolve({ success: false, canceled: false, cycledPrinter });
     }, PRINT_TIMEOUT_MS);
     // Best-effort: if the print resolves first, the timer fires harmlessly.
-    void printPromise.finally(() => clearTimeout(timer));
+    // The rejection itself surfaces through the race below, so swallow it on
+    // this side branch instead of leaving a second unhandled rejection.
+    printPromise.finally(() => clearTimeout(timer)).catch(() => undefined);
   });
 
   const result = await Promise.race([printPromise, timeoutPromise]);
@@ -66,6 +70,31 @@ export async function printStrip(uri: string): Promise<PrintResult> {
     await incrementPrintCount();
   }
   return result;
+}
+
+/**
+ * Build the expo-print request for a strip.
+ *
+ * iOS prints the JPEG directly from its file URI. Android's print adapter
+ * streams the URI's bytes as a PDF document, so a JPEG there renders blank or
+ * fails; Android instead prints an HTML page holding the image, which goes
+ * through the WebView renderer and comes out as a real PDF.
+ *
+ * @param uri `file://` URI to the composed strip JPEG.
+ */
+async function buildPrintRequest(uri: string): Promise<Print.PrintOptions> {
+  if (Platform.OS !== 'android') return { uri };
+  const FileSystem = await import('expo-file-system/legacy');
+  const base64 = await FileSystem.readAsStringAsync(uri, {
+    encoding: FileSystem.EncodingType.Base64,
+  });
+  return {
+    html: `<!doctype html><html><head><style>
+@page { margin: 0; }
+html, body { margin: 0; padding: 0; height: 100%; }
+img { display: block; width: 100%; height: 100%; object-fit: contain; }
+</style></head><body><img src="data:image/jpeg;base64,${base64}" /></body></html>`,
+  };
 }
 
 /**
