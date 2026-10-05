@@ -184,7 +184,12 @@ export default function CaptureScreen(): JSX.Element {
 
   const { state, framesCaptured, flashActive } = session;
   const digit = state.kind === 'countdown' ? state.digit : null;
-  const getReadyMessage = state.kind === 'get-ready' ? 'Get ready!' : null;
+  const overlayMessage =
+    state.kind === 'get-ready'
+      ? 'Get ready!'
+      : state.kind === 'retry'
+        ? "Missed that one. Let's try again!"
+        : null;
   const peek = state.kind === 'reveal' ? state : null;
 
   let hint: string;
@@ -225,7 +230,7 @@ export default function CaptureScreen(): JSX.Element {
         {peek?.message ? (
           <PeekMessage message={peek.message} bottomClearance={peekClearance} />
         ) : null}
-        <CountdownOverlay digit={digit} message={getReadyMessage} />
+        <CountdownOverlay digit={digit} message={overlayMessage} />
         <ScreenFlash active={flashActive} onDone={session.clearFlash} />
       </View>
 

@@ -81,12 +81,15 @@ function delay(ms: number): Promise<void> {
  * - `countdown`: counting down to the next shot; `digit` is the number on screen,
  *   or `null` for the brief shutter moment after it reaches zero.
  * - `reveal`: peeking the just-captured shot before the next countdown.
+ * - `retry`: the shot failed (e.g. the camera was interrupted); hold a short
+ *   message, then count down again for the same frame.
  * - `composing`: building the final strip; the camera is paused.
  */
 export type CaptureState =
   | { kind: 'get-ready' }
   | { kind: 'countdown'; digit: number | null }
   | { kind: 'reveal'; uri: string; message: string }
+  | { kind: 'retry' }
   | { kind: 'composing' };
 
 /** The composed-strip outcome handed to {@link UseCaptureSessionParams.onComplete}. */
@@ -211,11 +214,11 @@ export function useCaptureSession(params: UseCaptureSessionParams): UseCaptureSe
       await delay(FLASH_LEAD_MS);
     }
 
-    let uri = '';
+    let uri: string | null = null;
     try {
       uri = await cameraRef.current!.takePhoto({ flash: decision.cameraFlash });
     } catch {
-      uri = `tinybooth://capture/${captured.current.length}`;
+      // Leave `uri` null: the shot is retaken below rather than composed blank.
     } finally {
       if (decision.useScreenFlash) {
         // Fade the overlay out and restore the pre-capture brightness.
@@ -230,6 +233,10 @@ export function useCaptureSession(params: UseCaptureSessionParams): UseCaptureSe
       }
     }
 
+    if (uri === null) {
+      setState({ kind: 'retry' });
+      return;
+    }
     captured.current.push(uri);
     const nextCount = captured.current.length;
     setFramesCaptured(nextCount);
@@ -283,9 +290,11 @@ export function useCaptureSession(params: UseCaptureSessionParams): UseCaptureSe
     // when the feedback settings change, matching the pre-extraction behavior.
   }, [enabled, state.kind, countdownFrom, soundOn, hapticsOn]);
 
-  // Peek: hold the just-captured shot, then loop into the next countdown.
+  // Peek (or a failed-shot notice): hold briefly, then loop into the next
+  // countdown. After a retry the frame count is unchanged, so the same frame is
+  // shot again.
   useEffect(() => {
-    if (state.kind !== 'reveal') return undefined;
+    if (state.kind !== 'reveal' && state.kind !== 'retry') return undefined;
     const timer = setTimeout(() => {
       setState({ kind: 'countdown', digit: null });
     }, PEEK_HOLD_MS);
