@@ -36,6 +36,14 @@ import { usePresentation } from '@/lib/PresentationContext';
 import { DEFAULT_STRIP_LAYOUT, parseStripLayout, stripLayoutLabel } from '@/lib/layouts';
 import { useTheme } from '@/theme/useTheme';
 
+/**
+ * Extra idle time granted when Print or Share opens an OS sheet. Taps inside
+ * the sheet never reach this screen, so without it the preview could reset
+ * underneath a guest who is still picking a printer or an AirDrop target. A
+ * fixed grace (not a pause) still resets a sheet that was walked away from.
+ */
+const SHEET_GRACE_SECONDS = 10;
+
 /** Circle diameter for the delivery actions, by form factor. */
 const ACTION_SIZE = { phone: 60, tablet: 72 } as const;
 
@@ -75,6 +83,16 @@ export default function PreviewScreen(): JSX.Element {
   const { secondsLeft, reset: resetIdleTimer } = useIdleReset(settings.idleReset, handleDone);
   const idleTotal = settings.idleReset === 'never' ? 0 : settings.idleReset;
 
+  function handlePrint(): void {
+    resetIdleTimer(SHEET_GRACE_SECONDS);
+    void print();
+  }
+
+  function handleShare(): void {
+    resetIdleTimer(SHEET_GRACE_SECONDS);
+    void share();
+  }
+
   function handleRedo(): void {
     router.replace({ pathname: '/capture', params: { layout } });
   }
@@ -111,9 +129,9 @@ export default function PreviewScreen(): JSX.Element {
         <Text style={[styles.errorText, { color: theme.colors.highlight }]}>{composeError}</Text>
       ) : null}
       <DeliveryActions
-        onPrint={print}
+        onPrint={handlePrint}
         onSave={save}
-        onShare={share}
+        onShare={handleShare}
         onRedo={handleRedo}
         onDone={handleDone}
         saved={saveState === 'saved'}
@@ -130,7 +148,7 @@ export default function PreviewScreen(): JSX.Element {
   );
 
   return (
-    <View style={styles.root} onTouchStart={resetIdleTimer}>
+    <View style={styles.root} onTouchStart={() => resetIdleTimer()}>
       <ScreenScaffold
         presentation={presentation}
         style={{ backgroundColor: theme.colors.bg }}
