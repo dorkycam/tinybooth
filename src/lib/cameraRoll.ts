@@ -3,6 +3,16 @@
  */
 import * as MediaLibrary from 'expo-media-library';
 
+/**
+ * Ask for add-only photo-library access. TinyBooth only ever writes strips, so
+ * it never asks to read the library: iOS shows the "add photos" prompt, and
+ * Android 13+ needs no runtime permission at all to save.
+ */
+async function requestSaveAccess(): Promise<boolean> {
+  const perm = await MediaLibrary.requestPermissionsAsync(true);
+  return perm.granted;
+}
+
 /** Result of a `saveToCameraRoll` call. */
 export interface SaveResult {
   /** True when the asset was created. */
@@ -20,8 +30,7 @@ export interface SaveResult {
  * @param uri `file://` URI to a JPEG or PNG.
  */
 export async function saveToCameraRoll(uri: string): Promise<SaveResult> {
-  const perm = await MediaLibrary.requestPermissionsAsync();
-  if (!perm.granted) {
+  if (!(await requestSaveAccess())) {
     return { saved: false, reason: 'permission_denied' };
   }
   try {
@@ -51,8 +60,7 @@ export interface SaveManyResult {
  */
 export async function saveFramesToCameraRoll(uris: readonly string[]): Promise<SaveManyResult> {
   if (uris.length === 0) return { saved: 0, total: 0 };
-  const perm = await MediaLibrary.requestPermissionsAsync();
-  if (!perm.granted) {
+  if (!(await requestSaveAccess())) {
     return { saved: 0, total: uris.length, reason: 'permission_denied' };
   }
   let saved = 0;
