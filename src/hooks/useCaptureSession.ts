@@ -23,6 +23,7 @@ import { decideFlashMode } from '@/lib/flashMode';
 import { captureHaptic, tickHaptic } from '@/lib/haptics';
 import type { StripLayout } from '@/lib/layouts';
 import { getRandomMessage } from '@/lib/messages';
+import { discardSessionFiles, trackSessionFiles } from '@/lib/sessionFiles';
 import type { CountdownLength } from '@/lib/sessionSettings';
 import type { SkiaBridge } from '@/lib/skiaBridge';
 import {
@@ -238,6 +239,7 @@ export function useCaptureSession(params: UseCaptureSessionParams): UseCaptureSe
       return;
     }
     captured.current.push(uri);
+    trackSessionFiles([uri]);
     const nextCount = captured.current.length;
     setFramesCaptured(nextCount);
     if (nextCount >= totalFrames) {
@@ -261,6 +263,8 @@ export function useCaptureSession(params: UseCaptureSessionParams): UseCaptureSe
   useEffect(() => {
     if (!enabled || state.kind !== 'get-ready') return undefined;
     captured.current = [];
+    // The previous session's Preview is gone by now, so its files are free to go.
+    void discardSessionFiles();
     setFramesCaptured(0);
     const timer = setTimeout(() => {
       setState({ kind: 'countdown', digit: null });
@@ -320,6 +324,7 @@ export function useCaptureSession(params: UseCaptureSessionParams): UseCaptureSe
           photos: frames.map((uri) => ({ uri, ...(crop ? { crop } : {}) })),
         });
         composedUri = result.uri;
+        trackSessionFiles([composedUri]);
       } catch (error) {
         composeError =
           error instanceof Error ? error.message : 'Could not compose the strip.';
