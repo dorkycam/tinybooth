@@ -1,12 +1,13 @@
 /**
  * Print pipeline for TinyBooth strips.
  *
- * Wraps `expo-print` with two safeguards pulled from the user research:
- * 1. A 12-second timeout. If the print sheet stalls (Selphy queue lock),
- *    we surface an error the UI can convert into a "tap to retry" prompt.
- * 2. Every 8 prints we cycle `selectPrinterAsync()` to clear the iOS
- *    print subsystem, per the Selphy queue stall workaround in
- *    `docs/research/users.md` and `docs/plan.md` section 3.7.
+ * Wraps `expo-print`. `printAsync` settles only once the guest finishes with
+ * the print sheet (printed or dismissed), so there is no timeout: picking a
+ * printer can take as long as it takes.
+ *
+ * Every 8 prints we cycle `selectPrinterAsync()` to clear the iOS print
+ * subsystem, per the Selphy queue stall workaround in `docs/research/users.md`
+ * and `docs/plan.md` section 3.7.
  *
  * Counter persistence uses `AsyncStorage` so it survives app relaunches
  * without storing anything sensitive.
@@ -21,12 +22,9 @@ export const PRINT_COUNT_STORAGE_KEY = '@tinybooth/print/count';
 /** How many prints between forced printer-picker cycles. */
 export const PRINT_CYCLE_INTERVAL = 8;
 
-/** How long before we treat a print call as stalled. */
-export const PRINT_TIMEOUT_MS = 12_000;
-
 /** Result of a `printStrip` call. */
 export interface PrintResult {
-  success: boolean;
+  /** True when the guest dismissed the sheet without printing. */
   canceled: boolean;
   /** True when we deliberately cycled the printer picker before this print. */
   cycledPrinter: boolean;
@@ -36,40 +34,25 @@ export interface PrintResult {
  * Print one strip. Honors the Selphy queue stall workaround.
  *
  * @param uri `file://` URI to the composed JPEG / PDF the user wants to print.
- * @returns Print result. `canceled === true` when the user dismisses the
- *   sheet; `success === false && canceled === false` when the call timed out.
+ * @returns Print result. `canceled === true` when the guest dismisses the sheet.
+ * @throws When printing fails for any other reason.
  */
 export async function printStrip(uri: string): Promise<PrintResult> {
   const cycledPrinter = await maybeCyclePrinter();
   const request = await buildPrintRequest(uri);
-  const printPromise = Print.printAsync(request).then(
-    () => ({ success: true, canceled: false, cycledPrinter }),
-    (error: unknown) => {
-      // Dismissing the sheet rejects: iOS with "Printing did not complete",
-      // Android with a message containing "cancel". Treat both as a no-op.
-      const message = error instanceof Error ? error.message : String(error ?? '');
-      if (/cancel|did not complete/i.test(message)) {
-        return { success: false, canceled: true, cycledPrinter };
-      }
-      throw error;
-    },
-  );
-
-  const timeoutPromise = new Promise<PrintResult>((resolve) => {
-    const timer = setTimeout(() => {
-      resolve({ success: false, canceled: false, cycledPrinter });
-    }, PRINT_TIMEOUT_MS);
-    // Best-effort: if the print resolves first, the timer fires harmlessly.
-    // The rejection itself surfaces through the race below, so swallow it on
-    // this side branch instead of leaving a second unhandled rejection.
-    printPromise.finally(() => clearTimeout(timer)).catch(() => undefined);
-  });
-
-  const result = await Promise.race([printPromise, timeoutPromise]);
-  if (result.success) {
-    await incrementPrintCount();
+  try {
+    await Print.printAsync(request);
+  } catch (error) {
+    // Dismissing the sheet rejects: iOS with "Printing did not complete",
+    // Android with a message containing "cancel". Treat both as a no-op.
+    const message = error instanceof Error ? error.message : String(error ?? '');
+    if (/cancel|did not complete/i.test(message)) {
+      return { canceled: true, cycledPrinter };
+    }
+    throw error;
   }
-  return result;
+  await incrementPrintCount();
+  return { canceled: false, cycledPrinter };
 }
 
 /**

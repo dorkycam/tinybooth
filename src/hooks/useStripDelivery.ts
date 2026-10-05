@@ -81,10 +81,7 @@ export function useStripDelivery({
     }
     setBusy('print');
     try {
-      const result = await printStrip(composedUri);
-      if (!result.success && !result.canceled) {
-        Alert.alert('Print queue may be stuck', 'Tap Print again to restart printing.');
-      }
+      await printStrip(composedUri);
     } catch {
       Alert.alert('Could not print', 'Check the printer and tap Print to try again.');
     } finally {
