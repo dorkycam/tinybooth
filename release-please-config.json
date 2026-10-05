@@ -12,7 +12,8 @@
           "type": "json",
           "path": "app.json",
           "jsonpath": "$.expo.version"
-        }
+        },
+        "ios/TinyBooth/Info.plist"
       ]
     }
   }
