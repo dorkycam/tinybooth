@@ -1,5 +1,8 @@
 /**
  * Save composed strips to the system camera roll via `expo-media-library`.
+ *
+ * Uses `saveToLibraryAsync`, not `createAssetAsync`: on iOS the latter reads the
+ * new photo back, which add-only access forbids, so it rejects after saving.
  */
 import * as MediaLibrary from 'expo-media-library';
 
@@ -17,8 +20,6 @@ async function requestSaveAccess(): Promise<boolean> {
 export interface SaveResult {
   /** True when the asset was created. */
   saved: boolean;
-  /** Identifier returned by MediaLibrary when saved. */
-  assetId?: string;
   /** Reason for failure when saved is false. */
   reason?: 'permission_denied' | 'unknown_error';
 }
@@ -34,8 +35,8 @@ export async function saveToCameraRoll(uri: string): Promise<SaveResult> {
     return { saved: false, reason: 'permission_denied' };
   }
   try {
-    const asset = await MediaLibrary.createAssetAsync(uri);
-    return { saved: true, assetId: asset.id };
+    await MediaLibrary.saveToLibraryAsync(uri);
+    return { saved: true };
   } catch {
     return { saved: false, reason: 'unknown_error' };
   }
@@ -66,7 +67,7 @@ export async function saveFramesToCameraRoll(uris: readonly string[]): Promise<S
   let saved = 0;
   for (const uri of uris) {
     try {
-      await MediaLibrary.createAssetAsync(uri);
+      await MediaLibrary.saveToLibraryAsync(uri);
       saved += 1;
     } catch {
       // Continue on per-frame errors so one bad frame does not abort the batch.
