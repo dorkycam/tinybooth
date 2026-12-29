@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Last updated: June 25, 2026
+Last updated: December 29, 2026
 
 TinyBooth is a free, open-source photobooth app for iOS and Android. It runs
 fully on your device.
@@ -13,8 +13,10 @@ we never see how you use the app.
 
 ## Your photos
 
-Photos you take stay on your device. They are held in memory while you take a
-strip and shown to you on the preview screen. A photo only leaves the app if you
+Photos you take stay on your device. They are kept in the app's private
+temporary storage while you take a strip and shown to you on the preview screen.
+TinyBooth deletes them when the next session starts, and your device may clear
+them sooner. A photo only leaves the app if you
 choose to act on it:
 
 - **Save** copies the strip to your device photo library.
