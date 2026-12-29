@@ -19,7 +19,7 @@
     <key>CFBundlePackageType</key>
     <string>$(PRODUCT_BUNDLE_PACKAGE_TYPE)</string>
     <key>CFBundleShortVersionString</key>
-    <string>2.1.0</string><!-- x-release-please-version -->
+    <string>2.0.0</string><!-- x-release-please-version -->
     <key>CFBundleSignature</key>
     <string>????</string>
     <key>CFBundleURLTypes</key>
@@ -50,13 +50,13 @@
     <key>NSCameraUsageDescription</key>
     <string>TinyBooth uses your camera to take photostrips.</string>
     <key>NSFaceIDUsageDescription</key>
-    <string>Allow $(PRODUCT_NAME) to access your Face ID biometric data.</string>
+    <string>TinyBooth does not use Face ID.</string>
     <key>NSMicrophoneUsageDescription</key>
-    <string>Allow $(PRODUCT_NAME) to access your microphone</string>
+    <string>TinyBooth does not record audio or use the microphone.</string>
     <key>NSPhotoLibraryAddUsageDescription</key>
     <string>TinyBooth saves the strips you create to your Photos library.</string>
     <key>NSPhotoLibraryUsageDescription</key>
-    <string>Allow $(PRODUCT_NAME) to access your photos</string>
+    <string>TinyBooth only adds the strips you save. It does not read your Photos library.</string>
     <key>NSUserActivityTypes</key>
     <array>
       <string>$(PRODUCT_BUNDLE_IDENTIFIER).expo.index_route</string>

@@ -2,7 +2,7 @@
   "expo": {
     "name": "TinyBooth",
     "slug": "tinybooth",
-    "version": "2.1.0",
+    "version": "2.0.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "scheme": "tinybooth",
@@ -11,9 +11,6 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.codesquad.tinybooth",
-      "privacyManifests": {
-        "PrivacyInfoPath": "./ios/TinyBooth/PrivacyInfo.xcprivacy"
-      },
       "infoPlist": {
         "NSCameraUsageDescription": "TinyBooth uses the camera to take photos in the booth. Photos stay on this device. TinyBooth never uploads anything.",
         "NSPhotoLibraryAddUsageDescription": "TinyBooth saves the strips you create to your Photos library so you have a copy to share or print later.",
