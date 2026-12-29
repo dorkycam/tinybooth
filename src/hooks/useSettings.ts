@@ -85,11 +85,3 @@ export function useSettings(): UseSettingsResult {
     [settings, update],
   );
 }
-
-/** Test-only: reset the in-memory store to defaults. */
-export function __resetSettingsStoreForTests(): void {
-  current = DEFAULT_SESSION_SETTINGS;
-  hydrated = false;
-  hydrating = null;
-  listeners.clear();
-}
