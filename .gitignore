@@ -59,6 +59,22 @@ android/.gradle/
 # EAS submit credentials (App Store + Play Store)
 secrets/
 
+# Signing material and store credentials, wherever they land
+*.p8
+*.p12
+*.key
+*.jks
+*.keystore
+*.mobileprovision
+service-account*.json
+google-services.json
+GoogleService-Info.plist
+
+# Local build artifacts
+*.aab
+*.apk
+*.ipa
+
 # Store screenshots: large, regenerable, and the stores hold the canonical copy.
 # See docs/capture-screenshots.md.
 screenshots/

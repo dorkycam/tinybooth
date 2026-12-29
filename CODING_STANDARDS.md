@@ -240,10 +240,10 @@ noted as such at the end.
   and `source.fixAll.eslint` on save, so a fresh clone formats correctly with zero setup.
 - **CI runs the same scripts as ordered, named steps. (existing)** Install with pnpm
   `--frozen-lockfile` and pnpm cache, then run `typecheck` → `lint` → `test` as separate steps on
-  every PR to `main`. CI invokes the scripts, never reimplements the commands inline.
+  every PR to `develop` or `main`. CI invokes the scripts, never reimplements the commands inline.
 - **Pin the toolchain. (existing)** `engines` pins node `>=20` and pnpm `>=9`, `packageManager`
   pins `pnpm@9.15.0`, and `.nvmrc` pins the node version. Reference the same node version in CI.
-- **Conventional Commits + PR to `main`. (existing)** `feat:`/`fix:`/`chore:`/`refactor:`/
+- **Conventional Commits + PR to `develop`. (existing)** `feat:`/`fix:`/`chore:`/`refactor:`/
   `docs:`/`test:`, scope when useful. Run `pnpm typecheck` and `pnpm test` before committing.
 - **Never commit secrets. (existing)** No API keys, signing material, `.env`, or service-account
   JSON in any tracked file. The `gitleaks` pre-commit hook and CI secret-scan stay on — don't

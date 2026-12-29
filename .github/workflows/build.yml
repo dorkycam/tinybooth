@@ -2,7 +2,7 @@
 #
 # Triggers ONLY on:
 #   - workflow_dispatch (you click Run, pick the profile)
-#   - tag push matching v* (created by release-please when you merge a release PR)
+#   - tag push matching v* (a tag you push by hand; release-please tags dispatch instead)
 # It never runs on a normal branch push or a PR, so a stray commit or a fork can't
 # trigger a build or a submission.
 #

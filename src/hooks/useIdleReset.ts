@@ -25,8 +25,12 @@ export interface UseIdleResetResult {
    * (`idleReset` is `'never'`). Useful for a visible countdown bar.
    */
   secondsLeft: number | null;
-  /** Restart the countdown. Call on every user interaction. */
-  reset: () => void;
+  /**
+   * Restart the countdown. Call on every user interaction. Pass `extraSeconds`
+   * to add a grace period on top of the full timeout (e.g. while an OS sheet
+   * is open and taps inside it can't reach the screen).
+   */
+  reset: (extraSeconds?: number) => void;
 }
 
 /**
@@ -53,12 +57,16 @@ export function useIdleReset(idleReset: IdleReset, onTimeout: () => void): UseId
     onTimeoutRef.current = onTimeout;
   }, [onTimeout]);
 
-  const reset = useCallback((): void => {
-    if (!enabled) return;
-    deadlineRef.current = Date.now() + totalMs;
-    firedRef.current = false;
-    setSecondsLeft(Math.ceil(totalMs / 1000));
-  }, [enabled, totalMs]);
+  const reset = useCallback(
+    (extraSeconds: number = 0): void => {
+      if (!enabled) return;
+      const durationMs = totalMs + extraSeconds * 1000;
+      deadlineRef.current = Date.now() + durationMs;
+      firedRef.current = false;
+      setSecondsLeft(Math.ceil(durationMs / 1000));
+    },
+    [enabled, totalMs],
+  );
 
   // Re-seed the deadline whenever the configured timeout changes (e.g. after
   // settings hydrate from storage), so the countdown always starts full.
