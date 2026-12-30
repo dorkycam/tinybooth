@@ -153,5 +153,6 @@ the guest taps Save).
 
 ## Screenshots
 
-Not yet captured. See [capture-screenshots.md](./capture-screenshots.md) for the shot list and
-the manual capture process for both platforms.
+The 2.0.0 listings use the Start, Choose layout, and Settings screens. The capture countdown and
+strip preview are still to be added. See [capture-screenshots.md](./capture-screenshots.md) for the
+shot list and the manual capture process for both platforms.
