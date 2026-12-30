@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.1](https://github.com/dorkycam/tinybooth/compare/v2.0.0...v2.0.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* prepare TinyBooth 2.0.0 for the stores ([4f98767](https://github.com/dorkycam/tinybooth/commit/4f98767ca68a87c4854e7cf0f9e11593a1b855ce))
+
 ## [2.0.0](https://github.com/dorkycam/tinybooth/releases/tag/v2.0.0) (2026-12-29)
 
 The first store release of the rebuilt app. It includes the changes previously listed under
