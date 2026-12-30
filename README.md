@@ -8,6 +8,14 @@ TinyBooth is a modern, cross-platform rebuild of the original 2018 PhotoBerry iO
 app (~900 lines of Swift: front camera, 4-shot countdown, classic strip,
 AirPrint). This version keeps that core and brings it to Android and tablets.
 
+## Get it
+
+- **iPhone and iPad:** [download on the App Store](https://apps.apple.com/us/app/tinybooth-photo-booth-app/id1519858905)
+- **Android:** not on Google Play yet. You can [build it yourself](#run-it) in the meantime.
+
+See [Releases](https://github.com/dorkycam/tinybooth/releases) for the current version and
+what changed.
+
 ## What it does
 
 - **One-tap booth.** A big Start button and a gear for Settings. The resting
@@ -30,9 +38,13 @@ AirPrint). This version keeps that core and brings it to Android and tablets.
 
 ## Screenshots
 
-_Screenshots coming soon._
+<p>
+  <img src="./docs/images/iphone-01-start.png" alt="Start screen with the TinyBooth name and a Start button" width="220">
+  <img src="./docs/images/iphone-02-layouts.png" alt="Layout picker showing the classic strip and the quad grid" width="220">
+  <img src="./docs/images/iphone-03-settings.png" alt="Settings screen" width="220">
+</p>
 
-<!-- Add captures of: Start, Choose layout, Capture countdown, Preview/delivery. -->
+<!-- Still to add: capture countdown and strip preview. -->
 
 ## Run it
 
