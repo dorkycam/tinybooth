@@ -1,14 +1,25 @@
 /**
  * Save composed strips to the system camera roll via `expo-media-library`.
+ *
+ * Uses `saveToLibraryAsync`, not `createAssetAsync`: on iOS the latter reads the
+ * new photo back, which add-only access forbids, so it rejects after saving.
  */
 import * as MediaLibrary from 'expo-media-library';
+
+/**
+ * Ask for add-only photo-library access. TinyBooth only ever writes strips, so
+ * it never asks to read the library: iOS shows the "add photos" prompt, and
+ * Android 13+ needs no runtime permission at all to save.
+ */
+async function requestSaveAccess(): Promise<boolean> {
+  const perm = await MediaLibrary.requestPermissionsAsync(true);
+  return perm.granted;
+}
 
 /** Result of a `saveToCameraRoll` call. */
 export interface SaveResult {
   /** True when the asset was created. */
   saved: boolean;
-  /** Identifier returned by MediaLibrary when saved. */
-  assetId?: string;
   /** Reason for failure when saved is false. */
   reason?: 'permission_denied' | 'unknown_error';
 }
@@ -20,13 +31,12 @@ export interface SaveResult {
  * @param uri `file://` URI to a JPEG or PNG.
  */
 export async function saveToCameraRoll(uri: string): Promise<SaveResult> {
-  const perm = await MediaLibrary.requestPermissionsAsync();
-  if (!perm.granted) {
+  if (!(await requestSaveAccess())) {
     return { saved: false, reason: 'permission_denied' };
   }
   try {
-    const asset = await MediaLibrary.createAssetAsync(uri);
-    return { saved: true, assetId: asset.id };
+    await MediaLibrary.saveToLibraryAsync(uri);
+    return { saved: true };
   } catch {
     return { saved: false, reason: 'unknown_error' };
   }
@@ -51,14 +61,13 @@ export interface SaveManyResult {
  */
 export async function saveFramesToCameraRoll(uris: readonly string[]): Promise<SaveManyResult> {
   if (uris.length === 0) return { saved: 0, total: 0 };
-  const perm = await MediaLibrary.requestPermissionsAsync();
-  if (!perm.granted) {
+  if (!(await requestSaveAccess())) {
     return { saved: 0, total: uris.length, reason: 'permission_denied' };
   }
   let saved = 0;
   for (const uri of uris) {
     try {
-      await MediaLibrary.createAssetAsync(uri);
+      await MediaLibrary.saveToLibraryAsync(uri);
       saved += 1;
     } catch {
       // Continue on per-frame errors so one bad frame does not abort the batch.

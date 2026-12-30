@@ -1,6 +1,10 @@
 # release-please: watches Conventional Commits on main and maintains a "Release vX.Y.Z" PR
 # that bumps the version and updates the changelog. Merging that PR creates the git tag and
-# GitHub Release, which triggers build.yml (gated) to build + submit.
+# GitHub Release, then this workflow dispatches build.yml (gated) to build + submit.
+#
+# The dispatch is explicit because a tag pushed with the default GITHUB_TOKEN does not
+# trigger other workflows, so build.yml's `push: tags` trigger never fires for these
+# tags. workflow_dispatch is exempt from that rule.
 name: release-please
 
 on:
@@ -10,17 +14,28 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  actions: write
 
 jobs:
   release-please:
     runs-on: ubuntu-latest
     steps:
       - uses: googleapis/release-please-action@v4
+        id: release
         with:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
           # Must be set explicitly. Without it the action targets the repository's
-          # DEFAULT branch, which is `develop` — so it opened its release PR against
+          # DEFAULT branch, which is `develop`, so it opened its release PR against
           # develop and would have tagged the release from there. Releases are cut
           # from `main` only.
           target-branch: main
+
+      - name: Dispatch the production build for the new tag
+        if: ${{ steps.release.outputs.release_created }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.release.outputs.tag_name }}
+        run: |
+          gh workflow run build.yml --repo "$GITHUB_REPOSITORY" --ref "$TAG" \
+            -f profile=production -f submit=true

@@ -14,7 +14,7 @@
  * Share is deliberately kept OUT of the `busy` gate: presenting the OS share
  * sheet hands off to a modal the app cannot reliably observe being dismissed (on
  * iPad, AirDrop can leave `expo-sharing`'s promise pending indefinitely). Gating
- * on it would leave every delivery button — and Close — disabled until the idle
+ * on it would leave every delivery button, and Close, disabled until the idle
  * timeout. The share sheet blocks re-taps on its own, so a ref guard against a
  * double-presentation is all that is needed.
  */
@@ -81,10 +81,9 @@ export function useStripDelivery({
     }
     setBusy('print');
     try {
-      const result = await printStrip(composedUri);
-      if (!result.success && !result.canceled) {
-        Alert.alert('Print queue may be stuck', 'Tap Print again to restart printing.');
-      }
+      await printStrip(composedUri);
+    } catch {
+      Alert.alert('Could not print', 'Check the printer and tap Print to try again.');
     } finally {
       setBusy(null);
     }

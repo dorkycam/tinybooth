@@ -80,8 +80,7 @@ Filenames:
 
    ```sh
    # Android
-   pnpm exec eas build --platform android --profile preview --local
-   adb install build-output.apk
+   pnpm android
 
    # iOS: build to a simulator or device, then capture there
    pnpm ios

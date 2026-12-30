@@ -63,7 +63,7 @@ WHAT YOU GET
 - Two strip layouts: the classic 4-shot strip you cut down the middle, and a 2x2 quad grid
 - Pick a layout each time, or set one as your default
 - 17 random encouraging messages between shots, including the original nine
-- A screen flash that lights faces in dim rooms, plus the torch on devices that have one
+- A screen flash that lights faces in dim rooms, or the front camera flash on devices that have one
 - Optional countdown sound, shutter sound, and haptics
 - Strips composed at print resolution (1200x1800, sized for a 4x6), not at screen size
 
@@ -84,7 +84,7 @@ BUILT TO RUN UNATTENDED
 PRIVACY
 - No accounts, no sign-in, no analytics, no trackers, no ads
 - The app makes no network requests at all
-- Photos are held only in memory while you take a strip, then handed to your own device's save, share, or print
+- Photos stay in the app's private temporary storage while you take a strip, and are deleted when the next session starts
 - Settings stay on your device
 
 OPEN SOURCE
@@ -109,7 +109,7 @@ New: a second layout. Alongside the classic cut-down-the-middle strip there is n
 
 New: strips are composed at print resolution, sized for a 4x6, so prints look sharp instead of screen-grabbed.
 
-New: a screen flash that lights faces in dim rooms, plus the torch on devices that have one.
+New: a screen flash that lights faces in dim rooms, or the front camera flash on devices that have one.
 
 New: kiosk settings. The screen stays awake, and the booth returns to Start after an idle timeout you choose.
 
@@ -153,5 +153,6 @@ the guest taps Save).
 
 ## Screenshots
 
-Not yet captured. See [capture-screenshots.md](./capture-screenshots.md) for the shot list and
-the manual capture process for both platforms.
+The 2.0.0 listings use the Start, Choose layout, and Settings screens. The capture countdown and
+strip preview are still to be added. See [capture-screenshots.md](./capture-screenshots.md) for the
+shot list and the manual capture process for both platforms.

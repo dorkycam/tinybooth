@@ -59,19 +59,3 @@ export async function writeSecure(key: string, value: string): Promise<void> {
   const s = await getStore();
   await s.setItemAsync(key, value);
 }
-
-/**
- * Remove a value by key. Idempotent.
- *
- * @param key Storage key.
- */
-export async function deleteSecure(key: string): Promise<void> {
-  const s = await getStore();
-  await s.deleteItemAsync(key);
-}
-
-/** Test-only: clear the in-memory fallback. */
-export function __resetSecureForTests(): void {
-  memory.clear();
-  cached = undefined;
-}

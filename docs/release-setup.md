@@ -65,7 +65,7 @@ and permissions.
 |---|---|---|---|
 | Manual run, profile `preview` | `preview` | `develop` | TestFlight + Play internal |
 | Manual run, profile `production` | `production` | `production` | Public store release |
-| `v*` tag (release-please, from `main`) | `production` | `production` | Public store release |
+| Release dispatch (release-please, from `main`) | `production` | `production` | Public store release |
 
 Production only ever happens from `main`: the tag is created when you merge the release PR that
 release-please opens against `main`.
@@ -125,4 +125,5 @@ key holds an ADMIN role.
 
 Covered in [CONTRIBUTING.md](../CONTRIBUTING.md). Short version: merging to `main` makes
 release-please open a Release PR; merging that PR tags `vX.Y.Z` and publishes a GitHub Release;
-the tag triggers `build.yml`, which waits on your `production` environment approval.
+release-please then dispatches `build.yml` on that tag, which waits on your `production`
+environment approval.

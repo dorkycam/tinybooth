@@ -1,6 +1,9 @@
 # Changelog
 
-## [2.1.0](https://github.com/dorkycam/tinybooth/compare/v2.0.5...v2.1.0) (2026-08-11)
+## [2.0.0](https://github.com/dorkycam/tinybooth/releases/tag/v2.0.0) (2026-12-29)
+
+The first store release of the rebuilt app. It includes the changes previously listed under
+2.1.0, a version that was tagged in August but never built for the stores.
 
 
 ### Features
@@ -34,3 +37,13 @@
 * **preview:** stop share sheet from freezing delivery actions ([de59320](https://github.com/dorkycam/tinybooth/commit/de59320fc776cef2f6fda3c9fe27df256bdffd74))
 * **ux:** dark preview sheet, white start logo, clean crop corners, scrim bubbles ([5189c50](https://github.com/dorkycam/tinybooth/commit/5189c50ac7d3b23db8858fc360d95659f55a747d))
 * **ux:** rounded crop corners, raised peek message, white countdown, button haptics, drop QA preview ([20c13f3](https://github.com/dorkycam/tinybooth/commit/20c13f3a7b3f45925568a28a91ced414b51a1176))
+* **capture:** delete each session's temp photos when the next one starts ([9bfd521](https://github.com/dorkycam/tinybooth/commit/9bfd5210d7528cba2b6cb24c05e2e527963f176f))
+* **capture:** retake a failed shot instead of composing a blank frame ([ad6fb44](https://github.com/dorkycam/tinybooth/commit/ad6fb448ead77965f295a238ca5938d18d65fdc5))
+* **ci:** dispatch the store build when release-please cuts a release ([d313eb5](https://github.com/dorkycam/tinybooth/commit/d313eb531741cbf2c609a57fe726df5566382467))
+* **ios:** keep the iOS version in sync with app.json ([ee6ae08](https://github.com/dorkycam/tinybooth/commit/ee6ae08faf1e2fc009b25e6af2dffac05c3b27f6))
+* **preview:** give print and share sheets 10 extra idle seconds ([a8e3411](https://github.com/dorkycam/tinybooth/commit/a8e341100c24ecf0f241a176fa5105048f04150f))
+* **print:** drop the 12s timeout that alerted over the open print sheet ([b74cb39](https://github.com/dorkycam/tinybooth/commit/b74cb39926a832495ab6041db982ec3e14b9c2b3))
+* **print:** print on Android and handle iOS cancel ([19e86ab](https://github.com/dorkycam/tinybooth/commit/19e86ab60846537121454bff855b45016fc27093))
+* **print:** stop opening the printer picker every 8th print ([1af3d69](https://github.com/dorkycam/tinybooth/commit/1af3d691a787d227e7cfeb7920b31f0f5ec226d1))
+* **save:** request add-only photo access and drop unused permissions ([f50fddd](https://github.com/dorkycam/tinybooth/commit/f50fddda11a330497e9aafedcf843ed5183ad114))
+* **save:** stop reporting an error after iOS saves the strip ([3c00e82](https://github.com/dorkycam/tinybooth/commit/3c00e8266743594d6ac2659a0af1fe70ae6b80a7))

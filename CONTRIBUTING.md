@@ -82,12 +82,14 @@ For maintainers, the chain is:
 1. PRs merge into `develop`. CI runs typecheck, lint, test, and a secret scan.
 2. When `develop` is ready, a maintainer opens a PR from `develop` into `main`.
 3. On merge to `main`, **release-please** reads the Conventional Commits and opens (or
-   updates) a "Release vX.Y.Z" PR that bumps `package.json` and `app.json`, and writes
+   updates) a "Release vX.Y.Z" PR that bumps `package.json`, `app.json`, and the iOS
+   `Info.plist` version, and writes
    `CHANGELOG.md`.
 4. Merging that release PR tags `vX.Y.Z` and publishes a **GitHub Release** with the
    generated notes.
-5. The tag triggers `build.yml`, a gated EAS build + store submit. It waits on the `release`
-   environment's required reviewer, so nothing ships without approval.
+5. The release-please workflow then dispatches `build.yml` for the new tag, a gated EAS build
+   + store submit. It waits on the `production` environment's required reviewer, so nothing
+   ships without approval.
 
 Version numbers come from the commit types: `fix:` bumps patch, `feat:` bumps minor, and a
 `!` or `BREAKING CHANGE:` footer bumps major.

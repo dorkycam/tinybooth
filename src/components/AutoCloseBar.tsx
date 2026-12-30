@@ -32,7 +32,8 @@ export function AutoCloseBar({
 }: AutoCloseBarProps): JSX.Element | null {
   const theme = useTheme();
   if (secondsLeft === null) return null;
-  const pct = total > 0 ? Math.round((secondsLeft / total) * 100) : 0;
+  // Clamp: a grace period can briefly push secondsLeft past the configured total.
+  const pct = total > 0 ? Math.min(100, Math.round((secondsLeft / total) * 100)) : 0;
   return (
     <View
       style={[styles.bar, { paddingHorizontal: theme.spacing.xl, gap: theme.spacing.xs }, style]}
